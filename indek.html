@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <title> Cosmic Battle </title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Космическая битва</title>
+
+<style>
+body {
+    margin: 0;
+    background: #05051c;
+    color: white;
+    text-align: center;
+    font-family: Arial;
+}
+
+h1 {
+    color: #55aaff;
+    text-shadow: 0 0 15px blue;
+}
+
+button {
+    background: white;
+    color: black;
+    padding: 15px 30px;
+    border: 2px solid blue;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.5s;
+    font-size: 18px;
+}
+
+button:hover {
+    color: blue;
+    box-shadow: 0 0 10px blue,
+                0 0 25px blue,
+                0 0 40px blue;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: #05051c;
+    color: white;
+    font-family: Arial;
+    text-align: center;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+#game {
+    display: none;
+}
+
+canvas {
+    background: #080820;
+    border: 2px solid #168cff;
+    box-shadow: 0 0 20px blue;
+    max-width: 95%;
+}
+
+#score {
+    font-size: 22px;
+    color: #55ccff;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🚀 Космическая битва</h1>
+
+<div id="menu">
+    <p>Готов к космическому приключению?</p>
+    <button onclick="startGame()">Играть</button>
+</div>
+
+<div id="game">
+    <p id="score">Счёт: 0</p>
+    <canvas id="canvas" width="600" height="400"></canvas>
+    <p>Управление: ← → или A и D</p>
+    <button onclick="startGame()">Заново</button>
+</div>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+let player;
+let meteors;
+let score;
+let running = false;
+let keys = {};
+let animation;
+
+document.addEventListener("keydown", e => {
+    keys[e.key.toLowerCase()] = true;
+});
+
+document.addEventListener("keyup", e => {
+    keys[e.key.toLowerCase()] = false;
+});
+
+function startGame() {
+    cancelAnimationFrame(animation);
+
+    document.getElementById("menu").style.display = "none";
+    document.getElementById("game").style.display = "block";
+
+    player = { x: 280, y: 340, size: 25 };
+    meteors = [];
+    score = 0;
+    running = true;
+
+    loop();
+}
+
+function drawPlayer() {
+    ctx.font = "35px Arial";
+    ctx.fillText("🚀", player.x, player.y);
+}
+
+function createMeteor() {
+    meteors.push({
+        x: Math.random() * 560,
+        y: -30,
+        speed: 2 + Math.random() * 3
+    });
+}
+
+function loop() {
+    if (!running) return;
+
+    ctx.clearRect(0, 0, 600, 400);
+
+    // Звёзды
+    ctx.fillStyle = "white";
+    for (let i = 0; i < 35; i++) {
+        let x = (i * 97) % 600;
+        let y = (i * 53 + score * 2) % 400;
+        ctx.fillRect(x, y, 2, 2);
+    }
+
+    // Управление кораблём
+    if ((keys["arrowleft"] || keys["a"]) && player.x > 0)
+        player.x -= 5;
+
+    if ((keys["arrowright"] || keys["d"]) && player.x < 560)
+        player.x += 5;
+
+    drawPlayer();
+
+    // Метеориты
+    if (Math.random() < 0.025) createMeteor();
+
+    meteors.forEach(m => {
+        m.y += m.speed;
+
+        ctx.font = "27px Arial";
+        ctx.fillText("☄️", m.x, m.y);
+
+        // Столкновение
+        if (
+            m.y > player.y - 25 &&
+            m.y < player.y + 10 &&
+            Math.abs(m.x - player.x) < 25
+        ) {
+            running = false;
+            ctx.fillStyle = "white";
+            ctx.font = "35px Arial";
+            ctx.fillText("ИГРА ОКОНЧЕНА", 145, 190);
+            ctx.font = "20px Arial";
+            ctx.fillText("Нажми Заново", 225, 225);
+        }
+    });
+
+    meteors = meteors.filter(m => m.y < 430);
+
+    if (!running) return;
+
+    score++;
+    document.getElementById("score").textContent =
+        "Счёт: " + score;
+
+    animation = requestAnimationFrame(loop);
+}
+</script>
+
+</body>
+</html>
